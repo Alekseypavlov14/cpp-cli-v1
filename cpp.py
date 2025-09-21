@@ -20,7 +20,7 @@ parser = argparse.ArgumentParser(
 )
 
 # add command positional argument
-parser.add_argument('command')
+parser.add_argument('command', help="Specifies the executed command. Choose among init (i), config (cf), build (b), execute (e), run (r) (build+execute), clean (c)")
 
 args = parser.parse_args()
 
@@ -32,6 +32,8 @@ def main():
   # execute command
   if command == 'init' or command == 'i':
     init_project()
+  elif command == 'config' or command == 'cf':
+    config_project()
   elif command == 'build' or command == 'b':
     build_project()
   elif command == 'execute' or command == 'e':
@@ -41,10 +43,34 @@ def main():
   elif command == 'clean' or command == 'c':
     clean_project()
   else:
-    print_red('Invalid command. Choose among: init, build, execute, run (build+execute), clean')
+    print_red('Invalid command. Choose among: init, config, build, execute, run (build+execute), clean')
 
 # ========== commands ==========
 def init_project():
+  # configure project
+  config_project()
+
+  # compose src folder
+  try:
+    # create src folder if it is not created
+    if not os.path.exists(os.path.join(os.getcwd(), src_folder_name)):
+      create_folder(src_folder_name)
+
+    # if src is empty, copy predefined project template 
+    if is_folder_empty(src_folder_name):
+      copy_folder(os.path.join(base_template_directory, src_folder_name), os.path.join(os.getcwd(), src_folder_name))
+
+  except:
+    # notify if something is wrong
+    print_yellow(f'Error during copying /{src_folder_name} folder, you can create it by yourself')
+
+  # define clang preset
+  execute_command(f'cmake --preset {get_project_name()}')
+
+  # finish init
+  print_green('Your project is initialized!')
+
+def config_project():
   # get template files content
   try:
     c_make_lists_template = read_file(os.path.join(base_template_directory, c_make_lists_filename))
@@ -75,18 +101,6 @@ def init_project():
   except:
     print_red(f'Cannot create required files in {os.getcwd()}')
     exit(1)
-
-  # copy src folder
-  try:
-    copy_folder(os.path.join(base_template_directory, src_folder_name), os.path.join(os.getcwd(), src_folder_name))
-  except:
-    print_yellow(f'Error during copying /{src_folder_name} folder, you can create it by yourself')
-
-  # define clang preset
-  execute_command(f'cmake --preset {get_project_name()}')
-
-  # finish init
-  print_green('Your project is initialized!')
 
 def build_project():
   # create build folder if it is not created yet
@@ -135,6 +149,10 @@ def create_folder(folder_name: str):
 
 def copy_folder(src: str, dest: str):
   shutil.copytree(src, dest, dirs_exist_ok=True)
+
+def is_folder_empty(folder_name: str) -> bool:
+  path = os.path.join(os.getcwd(), folder_name)
+  return os.path.isdir(path) and not bool(os.listdir(path))
 
 def delete_folder(folder_name: str):
   shutil.rmtree(os.path.join(os.getcwd(), folder_name))
