@@ -55,15 +55,15 @@ def init_project():
 
   # fill placeholders
   try:
-    update_content(c_make_lists_template, r'{{PROJECT}}', get_project_name())
-    update_content(c_make_lists_template, r'{{SOURCE_FOLDER}}', src_folder_name)
-    update_content(c_make_lists_template, r'{{BUILD_FOLDER}}', build_folder_name)
-    update_content(c_make_lists_template, r'{{BINARY_FOLDER}}', binary_folder_name)
+    c_make_lists_template = update_content(c_make_lists_template, r'{{PROJECT}}', get_project_name())
+    c_make_lists_template = update_content(c_make_lists_template, r'{{SOURCE_FOLDER}}', src_folder_name)
+    c_make_lists_template = update_content(c_make_lists_template, r'{{BUILD_FOLDER}}', build_folder_name)
+    c_make_lists_template = update_content(c_make_lists_template, r'{{BINARY_FOLDER}}', binary_folder_name)
 
-    update_content(c_make_presets_template, r'{{PROJECT}}', get_project_name())
-    update_content(c_make_presets_template, r'{{SOURCE_FOLDER}}', src_folder_name)
-    update_content(c_make_presets_template, r'{{BUILD_FOLDER}}', build_folder_name)
-    update_content(c_make_presets_template, r'{{BINARY_FOLDER}}', binary_folder_name)
+    c_make_presets_template = update_content(c_make_presets_template, r'{{PROJECT}}', get_project_name())
+    c_make_presets_template = update_content(c_make_presets_template, r'{{SOURCE_FOLDER}}', src_folder_name)
+    c_make_presets_template = update_content(c_make_presets_template, r'{{BUILD_FOLDER}}', build_folder_name)
+    c_make_presets_template = update_content(c_make_presets_template, r'{{BINARY_FOLDER}}', binary_folder_name)
   except:
     print_red(r'Template files do not contain {{PROJECT}} placeholder')
     exit(1)
@@ -128,7 +128,7 @@ def write_file(path: str, content: str) -> None:
     file.write(content)
 
 def update_content(content: str, placeholder: str, replacer: str) -> None:
-  content = content.replace(placeholder, replacer)
+  return content.replace(placeholder, replacer)
 
 def create_folder(folder_name: str):
   os.makedirs(os.path.join(os.getcwd(), folder_name), exist_ok=True)
