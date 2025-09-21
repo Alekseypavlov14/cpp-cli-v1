@@ -1,0 +1,139 @@
+import argparse, os, sys, shutil
+
+# constants for the CLI
+# file names for coping
+base_template_directory = 'C:/templates/cpp/project/'
+
+c_make_lists_filename = 'CMakeLists.txt'
+c_make_presets_filename = 'CMakePresets.json'
+
+src_folder_name = 'src'
+build_folder_name = 'build'
+
+# initialize parser
+parser = argparse.ArgumentParser(
+  prog="C++ script tooling",
+  description="Unifies C++ project initialization and compilation"
+)
+
+# add command positional argument
+parser.add_argument('command')
+
+args = parser.parse_args()
+
+# get arguments
+command = args.command
+
+# ========== CLI script ==========
+def main():
+  # execute command
+  if command == 'init' or command == 'i':
+    init_project()
+  elif command == 'build' or command == 'b':
+    build_project()
+  elif command == 'execute' or command == 'e':
+    execute_project()
+  elif command == 'run' or command == 'r':
+    run_project()
+  elif command == 'clean' or command == 'c':
+    clean_project()
+  else:
+    print_red('Invalid command. Choose among: init, build, execute, run (build+execute), clean')
+
+# ========== commands ==========
+def init_project():
+  # get template files content
+  try:
+    c_make_lists_template = read_file(os.path.join(base_template_directory, c_make_lists_filename))
+    c_make_presets_template = read_file(os.path.join(base_template_directory, c_make_presets_filename))
+  except:
+    print_red(f'Template files are not found in {base_template_directory}')
+    sys.exit(1)
+
+  # fill placeholders
+  try:
+    c_make_lists_content = update_content(c_make_lists_template, r'{{PROJECT}}', get_project_name())
+    c_make_presets_content = update_content(c_make_presets_template, r'{{PROJECT}}', get_project_name())
+  except:
+    print_red(r'Template files do not contain {{PROJECT}} placeholder')
+    exit(1)
+
+  # add files
+  try:
+    write_file(os.path.join(os.getcwd(), c_make_lists_filename), c_make_lists_content)
+    write_file(os.path.join(os.getcwd(), c_make_presets_filename), c_make_presets_content)
+  except:
+    print_red(f'Cannot create required files in {os.getcwd()}')
+    exit(1)
+
+  # copy src folder
+  try:
+    copy_folder(os.path.join(base_template_directory, src_folder_name), os.path.join(os.getcwd(), src_folder_name))
+  except:
+    print_yellow('Error during copying /src folder, you can create it by yourself')
+
+  # define clang preset
+  execute_command(f'cmake --preset {get_project_name()}')
+
+  # finish init
+  print_green('Your project is initialized!')
+
+def build_project():
+  # create build folder if it is not created yet
+  if not os.path.exists(os.path.join(os.getcwd(), build_folder_name)):
+    create_folder(build_folder_name)
+
+  execute_command('cmake --build build')
+
+def execute_project():
+  execute_command(f'bin\{get_project_name()}')
+
+def run_project():
+  build_project()
+  execute_project()  
+
+def clean_project():
+  execute_command('cmake --build build --target clean-all')
+
+# ========== utils ==========
+def execute_command(command: str):
+  os.system(command)
+
+def get_project_name() -> str:
+  return os.path.basename(os.getcwd())
+
+# file system
+def read_file(path: str) -> str:
+  with open(path, "r", encoding="utf-8") as file:
+    return file.read()
+  
+def write_file(path: str, content: str) -> None:
+  with open(path, "w", encoding="utf-8") as file:
+    file.write(content)
+
+def update_content(content: str, placeholder: str, replacer: str) -> None:
+  return content.replace(placeholder, replacer)
+
+def update_file(path: str, placeholder: str, replacer: str) -> None:
+  content = read_file(path)
+  new_content = update_content(content, placeholder, replacer)
+  write_file(path, new_content)
+
+def create_folder(folder_name: str):
+  os.makedirs(os.path.join(os.getcwd(), folder_name), exist_ok=True)
+
+def copy_folder(src: str, dest: str):
+  shutil.copytree(src, dest, dirs_exist_ok=True)
+
+# output
+def print_red(text):
+  print(f"\033[31m{text}\033[0m")
+
+def print_yellow(text):
+  print(f"\033[33m{text}\033[0m")
+
+def print_green(text):
+  print(f"\033[32m{text}\033[0m")
+
+# ========== final setup ==========
+main()
