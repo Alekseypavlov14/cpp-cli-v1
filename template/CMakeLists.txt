@@ -17,12 +17,8 @@ file(GLOB SOURCES "src/*.cpp")
 # Create executable
 add_executable(${PROJECT_NAME} ${SOURCES})
 
+# add header files
+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
 # Send final executable to /bin
 set_target_properties(${PROJECT_NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin")
-
-# Custom target: clean-all
-add_custom_target(clean-all
-    COMMAND ${CMAKE_COMMAND} -E rm -rf "${CMAKE_SOURCE_DIR}/build"
-    COMMAND ${CMAKE_COMMAND} -E rm -rf "${CMAKE_SOURCE_DIR}/bin"
-    COMMENT "Removing build/ and bin/ directories..."
-)

@@ -9,6 +9,7 @@ c_make_presets_filename = 'CMakePresets.json'
 
 src_folder_name = 'src'
 build_folder_name = 'build'
+binary_folder_name = 'bin'
 
 # initialize parser
 parser = argparse.ArgumentParser(
@@ -79,10 +80,10 @@ def init_project():
   print_green('Your project is initialized!')
 
 def build_project():
-  # create build folder if it is not created yet
-  if not os.path.exists(os.path.join(os.getcwd(), build_folder_name)):
-    create_folder(build_folder_name)
+  # update preset
+  execute_command(f'cmake --preset {get_project_name()}')
 
+  # build project
   execute_command('cmake --build build')
 
 def execute_project():
@@ -93,7 +94,9 @@ def run_project():
   execute_project()  
 
 def clean_project():
-  execute_command('cmake --build build --target clean-all')
+  # delete build and binary folder
+  delete_folder(build_folder_name)
+  delete_folder(binary_folder_name)
 
 # ========== utils ==========
 def execute_command(command: str):
@@ -124,6 +127,9 @@ def create_folder(folder_name: str):
 
 def copy_folder(src: str, dest: str):
   shutil.copytree(src, dest, dirs_exist_ok=True)
+
+def delete_folder(folder_name: str):
+  shutil.rmtree(os.path.join(os.getcwd(), folder_name))
 
 # output
 def print_red(text):
