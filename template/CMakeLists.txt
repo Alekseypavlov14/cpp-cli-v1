@@ -12,7 +12,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Collect all source files
-file(GLOB SOURCES "src/*.cpp")
+file(GLOB SOURCES "{{SOURCE_FOLDER}}/*.cpp")
 
 # Create executable
 add_executable(${PROJECT_NAME} ${SOURCES})
@@ -20,5 +20,5 @@ add_executable(${PROJECT_NAME} ${SOURCES})
 # add header files
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
-# Send final executable to /bin
-set_target_properties(${PROJECT_NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin")
+# Send final executable to /{{BINARY_FOLDER}}
+set_target_properties(${PROJECT_NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/{{BINARY_FOLDER}}")

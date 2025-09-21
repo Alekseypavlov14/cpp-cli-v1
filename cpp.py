@@ -4,9 +4,11 @@ import argparse, os, sys, shutil
 # file names for coping
 base_template_directory = 'C:/templates/cpp/project/'
 
+# template files
 c_make_lists_filename = 'CMakeLists.txt'
 c_make_presets_filename = 'CMakePresets.json'
 
+# constants for project structures
 src_folder_name = 'src'
 build_folder_name = 'build'
 binary_folder_name = 'bin'
@@ -53,16 +55,23 @@ def init_project():
 
   # fill placeholders
   try:
-    c_make_lists_content = update_content(c_make_lists_template, r'{{PROJECT}}', get_project_name())
-    c_make_presets_content = update_content(c_make_presets_template, r'{{PROJECT}}', get_project_name())
+    update_content(c_make_lists_template, r'{{PROJECT}}', get_project_name())
+    update_content(c_make_lists_template, r'{{SOURCE_FOLDER}}', src_folder_name)
+    update_content(c_make_lists_template, r'{{BUILD_FOLDER}}', build_folder_name)
+    update_content(c_make_lists_template, r'{{BINARY_FOLDER}}', binary_folder_name)
+
+    update_content(c_make_presets_template, r'{{PROJECT}}', get_project_name())
+    update_content(c_make_presets_template, r'{{SOURCE_FOLDER}}', src_folder_name)
+    update_content(c_make_presets_template, r'{{BUILD_FOLDER}}', build_folder_name)
+    update_content(c_make_presets_template, r'{{BINARY_FOLDER}}', binary_folder_name)
   except:
     print_red(r'Template files do not contain {{PROJECT}} placeholder')
     exit(1)
 
   # add files
   try:
-    write_file(os.path.join(os.getcwd(), c_make_lists_filename), c_make_lists_content)
-    write_file(os.path.join(os.getcwd(), c_make_presets_filename), c_make_presets_content)
+    write_file(os.path.join(os.getcwd(), c_make_lists_filename), c_make_lists_template)
+    write_file(os.path.join(os.getcwd(), c_make_presets_filename), c_make_presets_template)
   except:
     print_red(f'Cannot create required files in {os.getcwd()}')
     exit(1)
@@ -71,7 +80,7 @@ def init_project():
   try:
     copy_folder(os.path.join(base_template_directory, src_folder_name), os.path.join(os.getcwd(), src_folder_name))
   except:
-    print_yellow('Error during copying /src folder, you can create it by yourself')
+    print_yellow(f'Error during copying /{src_folder_name} folder, you can create it by yourself')
 
   # define clang preset
   execute_command(f'cmake --preset {get_project_name()}')
@@ -80,14 +89,18 @@ def init_project():
   print_green('Your project is initialized!')
 
 def build_project():
+  # create build folder if it is not created yet
+  if not os.path.exists(os.path.join(os.getcwd(), build_folder_name)):
+    create_folder(build_folder_name)
+
   # update preset
   execute_command(f'cmake --preset {get_project_name()}')
 
   # build project
-  execute_command('cmake --build build')
+  execute_command(f'cmake --build {build_folder_name}')
 
 def execute_project():
-  execute_command(f'bin\{get_project_name()}')
+  execute_command(f'{binary_folder_name}\{get_project_name()}')
 
 def run_project():
   build_project()
@@ -115,12 +128,7 @@ def write_file(path: str, content: str) -> None:
     file.write(content)
 
 def update_content(content: str, placeholder: str, replacer: str) -> None:
-  return content.replace(placeholder, replacer)
-
-def update_file(path: str, placeholder: str, replacer: str) -> None:
-  content = read_file(path)
-  new_content = update_content(content, placeholder, replacer)
-  write_file(path, new_content)
+  content = content.replace(placeholder, replacer)
 
 def create_folder(folder_name: str):
   os.makedirs(os.path.join(os.getcwd(), folder_name), exist_ok=True)

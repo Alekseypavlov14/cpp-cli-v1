@@ -5,7 +5,7 @@
     {
       "name": "{{PROJECT}}",
       "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build",
+      "binaryDir": "${sourceDir}/{{BUILD_FOLDER}}",
       "cacheVariables": {
         "CMAKE_CXX_COMPILER": "C:/LLVM/bin/clang++.exe",
         "CMAKE_MAKE_PROGRAM": "C:/ninja/ninja.exe",
